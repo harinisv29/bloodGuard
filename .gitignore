@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Generated ML artifacts (recreated by `python train_model.py`)
+models/*.pkl
+models/*.h5
+models/meta.json
+datasets/*.csv
+
+# User-uploaded reports and generated result snapshots
+static/uploads/*
+!static/uploads/.gitkeep

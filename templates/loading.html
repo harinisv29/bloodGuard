@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analyzing Report - BloodGuard AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <span class="brand-icon">&#129649;</span>
+        BloodGuard AI
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="loading-wrap" id="loading-root" data-report-id="{{ report_id }}">
+      <div class="loading-card card fade-in">
+        <div class="spinner-rings">
+          <div></div>
+          <div></div>
+        </div>
+        <p class="loading-status" id="loading-status">Starting analysis...</p>
+        <p class="loading-subtext">This usually takes a few seconds.</p>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="banner banner-error" id="error-banner" style="display:none; margin-top:18px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

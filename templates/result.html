@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results - BloodGuard AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  {% set risk_class = {'Normal': 'risk-card--normal', 'Moderate Risk': 'risk-card--moderate', 'High Risk': 'risk-card--high'} %}
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-icon">&#129649;</span>
+        BloodGuard AI
+      </a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="results-page" id="result-root">
+
+      <div class="results-heading fade-in">
+        <h2>Analysis Results</h2>
+        <span class="muted">{{ report.filename }} &bull; analyzed {{ report.created_at }}</span>
+      </div>
+
+      <div class="top-grid fade-in">
+        <div class="card risk-card {{ risk_class[report.scores.risk_level] }}">
+          <span class="risk-label">Overall Risk Level</span>
+          <span class="risk-value">{{ report.scores.risk_level }}</span>
+          <span class="risk-detail">Ensemble anomaly score: {{ "%.1f"|format(report.scores.ensemble_score * 100) }}%</span>
+        </div>
+
+        <div class="card confidence-card">
+          <div class="confidence-ring" id="confidence-ring" data-pct="{{ report.scores.confidence_percent }}">
+            <span data-count="{{ report.scores.confidence_percent }}" data-suffix="%">0%</span>
+          </div>
+          <span class="label">Model Confidence</span>
+        </div>
+      </div>
+
+      <div class="card meter-card fade-in">
+        <h3>Anomaly Meter</h3>
+        <div class="anomaly-meter-track">
+          <div class="anomaly-meter-pointer" id="anomaly-pointer" data-pct="{{ report.scores.ensemble_score * 100 }}"></div>
+        </div>
+        <div class="meter-labels">
+          <span>Normal</span>
+          <span>Moderate Risk</span>
+          <span>High Risk</span>
+        </div>
+      </div>
+
+      <div class="scores-grid fade-in">
+        <div class="card score-card">
+          <div class="score-label">Isolation Forest Score</div>
+          <div class="score-value" data-count="{{ report.scores.isolation_forest_score * 100 }}" data-suffix="%">0%</div>
+          <div class="mini-bar-track"><div class="mini-bar-fill" data-bar-fill="{{ report.scores.isolation_forest_score * 100 }}"></div></div>
+        </div>
+        <div class="card score-card">
+          <div class="score-label">Autoencoder Score</div>
+          <div class="score-value" data-count="{{ report.scores.autoencoder_score * 100 }}" data-suffix="%">0%</div>
+          <div class="mini-bar-track"><div class="mini-bar-fill" data-bar-fill="{{ report.scores.autoencoder_score * 100 }}"></div></div>
+        </div>
+        <div class="card score-card">
+          <div class="score-label">Ensemble Score</div>
+          <div class="score-value" data-count="{{ report.scores.ensemble_score * 100 }}" data-suffix="%">0%</div>
+          <div class="mini-bar-track"><div class="mini-bar-fill" data-bar-fill="{{ report.scores.ensemble_score * 100 }}"></div></div>
+        </div>
+      </div>
+
+      <div class="card table-card fade-in">
+        <h3>Abnormal Parameters</h3>
+        {% if report.abnormal_parameters %}
+        <table class="params-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Category</th>
+              <th>Value</th>
+              <th>Reference Range</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in report.abnormal_parameters %}
+            <tr>
+              <td>{{ p.label }}{% if p.imputed %} <small class="muted">(estimated)</small>{% endif %}</td>
+              <td>{{ p.category }}</td>
+              <td>{{ p.value }} {{ p.unit }}</td>
+              <td>{{ p.low }} - {{ p.high }} {{ p.unit }}</td>
+              <td><span class="status-badge status-badge--{{ p.status }}">{{ p.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="no-abnormal">&#9989; No abnormal parameters detected. All values are within normal range.</p>
+        {% endif %}
+
+        {% if report.imputed_keys %}
+        <p class="muted" style="font-size:0.8rem; margin-top:14px;">
+          Note: {{ report.imputed_keys | join(', ') }} could not be read from the report and were
+          estimated using normal reference values.
+        </p>
+        {% endif %}
+      </div>
+
+      <div class="card summary-card fade-in">
+        <h3>&#129504; AI Medical Summary</h3>
+        <p>{{ report.ai_summary }}</p>
+      </div>
+
+      <div class="action-buttons fade-in">
+        <a href="{{ url_for('download', report_id=report.report_id) }}" class="btn btn-primary">&#11015; Download PDF Report</a>
+        <a href="{{ url_for('report_view', report_id=report.report_id) }}" class="btn btn-secondary">View Full Report</a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Analyze Another Report</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="disclaimer-footer">
+    BloodGuard AI is a screening aid and does not provide a medical diagnosis.
+    Always consult a licensed physician about your lab results.
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

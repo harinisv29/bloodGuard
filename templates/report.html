@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full Report - BloodGuard AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  {% set risk_class = {'Normal': 'risk-card--normal', 'Moderate Risk': 'risk-card--moderate', 'High Risk': 'risk-card--high'} %}
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-icon">&#129649;</span>
+        BloodGuard AI
+      </a>
+    </div>
+  </nav>
+
+  <main class="container report-page">
+    <div class="report-actions">
+      <a href="{{ url_for('result', report_id=report.report_id) }}" class="btn btn-secondary">&#8592; Back to Results</a>
+      <a href="{{ url_for('download', report_id=report.report_id) }}" class="btn btn-primary">&#11015; Download PDF</a>
+      <button type="button" class="btn btn-secondary" onclick="window.print()">&#128424; Print</button>
+    </div>
+
+    <div class="report-sheet card fade-in">
+      <div class="report-sheet-header">
+        <div>
+          <h1>BloodGuard AI</h1>
+          <p class="muted" style="margin:4px 0;">Blood Test Anomaly Detection Report</p>
+        </div>
+        <div class="meta">
+          <div>Report ID: {{ report.report_id[:8] }}</div>
+          <div>Generated: {{ report.created_at }}</div>
+          <div>Source: {{ report.filename }}</div>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h3>Risk Summary</h3>
+        <div class="risk-card {{ risk_class[report.scores.risk_level] }}" style="border-radius: var(--radius-sm); padding: 18px;">
+          <span class="risk-label">Overall Risk Level</span>
+          <span class="risk-value">{{ report.scores.risk_level }}</span>
+          <span class="risk-detail">
+            Isolation Forest: {{ "%.1f"|format(report.scores.isolation_forest_score * 100) }}% &bull;
+            Autoencoder: {{ "%.1f"|format(report.scores.autoencoder_score * 100) }}% &bull;
+            Ensemble: {{ "%.1f"|format(report.scores.ensemble_score * 100) }}% &bull;
+            Confidence: {{ report.scores.confidence_percent }}%
+          </span>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h3>All Blood Parameters</h3>
+        <table class="params-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Category</th>
+              <th>Value</th>
+              <th>Reference Range</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in report.parameters %}
+            <tr>
+              <td>{{ p.label }}{% if p.imputed %} <small class="muted">(estimated)</small>{% endif %}</td>
+              <td>{{ p.category }}</td>
+              <td>{{ p.value }} {{ p.unit }}</td>
+              <td>{{ p.low }} - {{ p.high }} {{ p.unit }}</td>
+              <td><span class="status-badge status-badge--{{ p.status }}">{{ p.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="report-section">
+        <h3>AI Medical Summary</h3>
+        <p>{{ report.ai_summary }}</p>
+      </div>
+
+      <div class="report-section" style="margin-bottom:0;">
+        <p class="muted" style="font-size:0.78rem; text-align:center;">
+          BloodGuard AI is a screening aid and does not provide a medical diagnosis.
+          Always consult a licensed physician about your lab results.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
